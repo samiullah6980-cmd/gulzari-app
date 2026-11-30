@@ -50,16 +50,23 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;b
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
-(function(){var U="https://script.google.com/macros/s/AKfycbzeO0UEzzxUa59PbFVsUMO5yI0WAB8tPy56x_PC2B1e04mXma6LOXs6bukRqlimBgaZ/exec";
+(function(){var U="https://script.google.com/macros/s/AKfycbzeO0UEzzxUa59PbFVsUMO5yI0WAB8tPy56x_PC2B1e04mXma6LOXs6bukRqlimBgaZ/exec",F="https://kunuhgqctgupzlzpvuta.supabase.co/functions/v1/gz-read",R={};["stockGrid","home","home2","formData","bills","customers","khata","pending","stockPending","order","ordersOpen","health","levelsGet","suppliers","waStatus","stockOf","custList","lensList","staffList","settingsGet","summary","ledger","payPending"].forEach(function(a){R[a]=1});
 var DEV=(function(){try{var d=localStorage.getItem("gzdev");if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("gzdev",d)}return d}catch(e){return "nodev"}})();
 function runner(ok,fail){return new Proxy({},{get:function(t,k){
  if(k==="withSuccessHandler")return function(f){return runner(f,fail)};
  if(k==="withFailureHandler")return function(f){return runner(ok,f)};
  return function(){var args=[].slice.call(arguments);
-  fetch(U,{method:"POST",body:JSON.stringify({fn:k,args:args,dev:DEV})})
+  function slow(){fetch(U,{method:"POST",body:JSON.stringify({fn:k,args:args,dev:DEV})})
    .then(function(r){if(!r.ok)throw new Error("Server error "+r.status);return r.text()})
    .then(function(x){if(x.charAt(0)==="<")throw new Error("The server is not open to the app yet");if(ok)ok(x)})
-   .catch(function(e){if(fail)fail(e)})}}})}
+   .catch(function(e){if(fail)fail(e)})}
+  // Screens: ask the fast database server first (under a second); Google's script only when it has no fresh copy.
+  if(k==="api"&&R[args[1]]&&/^t:/.test(String(args[0]||""))){
+   fetch(F,{method:"POST",body:JSON.stringify({token:args[0],action:args[1],data:args[2]||{}})})
+    .then(function(r){return r.text()})
+    .then(function(x){var o;try{o=JSON.parse(x)}catch(e){o={miss:true}}if(o&&o.miss)return slow();if(ok)ok(x)})
+    .catch(function(){slow()});
+  }else slow()}}})}
 window.google={script:{run:runner(null,null)}};})();
 </script>
 </head><body>
