@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--p:#0f766e;--pd:#115e59;--pl:#e6f4f2;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px}
+header b{font-size:18px}header .mut{color:#ccfbf1;font-size:12px}header .sp{flex:1}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+main{padding:14px 18px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.04);min-width:0}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@media(max-width:1000px){.c8,.c6,.c4,.c3{grid-column:span 12}}
+h3{margin:0 0 10px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.kpis{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(15,23,42,.06);border-top:4px solid var(--p)}
+.kpi .v{font-size:22px;font-weight:800;margin-top:4px}.kpi .l{font-size:12px;color:var(--mut);font-weight:600}.kpi .s{font-size:11px;color:var(--mut)}
+.kpi.w{border-top-color:var(--warn)}.kpi.b{border-top-color:var(--bad)}
+.search{display:flex;gap:10px}.search input{flex:1;font-size:20px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-weight:700}
+.search input:focus{outline:0;border-color:var(--p)}
+.btn{background:var(--p);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer}
+.btn.sec{background:var(--pl);color:var(--pd)}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:11px;color:var(--mut);text-transform:uppercase}td.r,th.r{text-align:right}
+.st{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.st.ok{background:#dcfce7;color:#14532d}.st.low{background:#fef3c7;color:#92400e}.st.danger,.st.out-selling,.st.minus{background:#fee2e2;color:#991b1b}.st.out{background:#e2e8f0;color:#475569}
+.mut{color:var(--mut);font-size:12px}
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}@media(max-width:1000px){.acts{grid-template-columns:repeat(2,1fr)}}
+.act{background:var(--pl);color:var(--pd);border-radius:12px;padding:12px 8px;text-align:center;font-weight:700;cursor:pointer;border:0;font-size:13px}
+.act i{display:block;font-size:22px;font-style:normal}.act:hover{background:#cdeae6}
+#out{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;display:none;font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar .n{width:170px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{flex:1;background:var(--bg);border-radius:6px;height:16px;overflow:hidden}.bar .f{height:100%;background:var(--p);border-radius:6px}.bar .v{width:70px;text-align:right;font-weight:700}
+#busy{position:fixed;inset:0;background:rgba(241,245,249,.8);display:none;align-items:center;justify-content:center;font-weight:700;font-size:16px;z-index:9;flex-direction:column;gap:12px}
+.spin{width:40px;height:40px;border:5px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}#bwrap{width:64%;max-width:300px;height:8px;background:var(--pl);border-radius:99px;overflow:hidden}#bfill{height:100%;width:0;background:var(--p);transition:width .4s ease}#busyS{font-size:12px;color:var(--mut);font-weight:600;min-height:16px;text-align:center;padding:0 18px}
+.pin{max-width:320px;margin:80px auto;text-align:center}.pin input{font-size:26px;text-align:center;letter-spacing:8px;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;margin:12px 0}
+.err{background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:10px;margin:8px 0}
+svg text{font-family:inherit}
+</style><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulzari Optics - Dashboard</title>
+<link rel="icon" href="icon-192.png">
+<script>
+(function(){var U="https://script.google.com/macros/s/AKfycbzeO0UEzzxUa59PbFVsUMO5yI0WAB8tPy56x_PC2B1e04mXma6LOXs6bukRqlimBgaZ/exec",F="https://kunuhgqctgupzlzpvuta.supabase.co/functions/v1/gz-read",R={};["stockGrid","home","home2","formData","bills","customers","khata","pending","stockPending","order","ordersOpen","health","levelsGet","suppliers","waStatus","stockOf","custList","lensList","staffList","settingsGet","summary","ledger","payPending"].forEach(function(a){R[a]=1});
+var DEV=(function(){try{var d=localStorage.getItem("gzdev");if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("gzdev",d)}return d}catch(e){return "nodev"}})();
+function runner(ok,fail){return new Proxy({},{get:function(t,k){
+ if(k==="withSuccessHandler")return function(f){return runner(f,fail)};
+ if(k==="withFailureHandler")return function(f){return runner(ok,f)};
+ return function(){var args=[].slice.call(arguments);
+  function slow(){fetch(U,{method:"POST",body:JSON.stringify({fn:k,args:args,dev:DEV})})
+   .then(function(r){if(!r.ok)throw new Error("Server error "+r.status);return r.text()})
+   .then(function(x){if(x.charAt(0)==="<")throw new Error("The server is not open to the app yet");if(ok)ok(x)})
+   .catch(function(e){if(fail)fail(e)})}
+  // Screens: ask the fast database server first (under a second); Google's script only when it has no fresh copy.
+  if(F&&k==="api"&&R[args[1]]&&/^t:/.test(String(args[0]||""))){
+   fetch(F,{method:"POST",body:JSON.stringify({token:args[0],action:args[1],data:args[2]||{}})})
+    .then(function(r){return r.text()})
+    .then(function(x){var o;try{o=JSON.parse(x)}catch(e){o={miss:true}}if(o&&o.miss)return slow();if(ok)ok(x)})
+    .catch(function(){slow()});
+  }else slow()}}})}
+window.google={script:{run:runner(null,null)}};})();
+</script>
+</head><body>
+<div id="busy"><div class="spin"></div><div id="busyT">Loading...</div></div>
+<div id="app"></div>
+<script>
+var KEY="",PIN="",D=null;
+function $(i){return document.getElementById(i)}var MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];function todayISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}function isoFromDMY(s){if(!s)return "";s=String(s);var m=s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})/);if(!m)return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):"";var i=-1;for(var k=0;k<12;k++)if(MON3[k].toLowerCase()===m[2].toLowerCase())i=k;if(i<0)return "";return m[3]+"-"+("0"+(i+1)).slice(-2)+"-"+("0"+m[1]).slice(-2)}function dmyFromISO(s){var m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return "";return m[3]+"-"+MON3[parseInt(m[2],10)-1]+"-"+m[1]}
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"']/g,function(c){return{"'":"&#39;","&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rs(n){n=Math.round(+n||0);return (n<0?"-":"")+Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function pr(n){n=+n||0;return (Math.round(n*10)/10).toString()}
+function busy(b,t){$("busyT").textContent=t||"Working...";$("busy").style.display=b?"flex":"none";clearInterval(busy.iv);var f=$("bfill"),s=$("busyS");if(!b){if(f)f.style.width="0";if(s)s.textContent="";return}var p=10,n=0;if(f)f.style.width="10%";if(s)s.textContent="";busy.iv=setInterval(function(){n++;p+=p<70?7:(p<92?1.5:0.2);if(p>97)p=97;if(f)f.style.width=p+"%";if(s)s.textContent=n<4?"":(n<9?Math.round(n*0.45)+" seconds...":"Still working. A deep search of all the old sales takes a few seconds.")},450)}
+function call(a,d,cb,label){busy(true,label);google.script.run.withSuccessHandler(function(x){busy(false);var o;try{o=JSON.parse(x)}catch(e){o={ok:false,message:"Could not read the answer."}}
+  if(!o.ok&&/PIN/.test(o.message||"")&&!KEY){PIN="";return pinScreen(o.message)}cb(o)}).withFailureHandler(function(e){busy(false);cb({ok:false,message:"No connection or the server is busy. ("+(e.message||e)+")"})})
+  .dashApi(KEY?{key:KEY}:{pin:PIN},a,d||{})}
+function pinScreen(err){$("app").innerHTML='<div class="pin card"><b style="font-size:18px">Dashboard</b><div class="mut">Owner PIN (Staff tab)</div>'+(err?'<div class="err">'+esc(err)+'</div>':'')+
+  '<input id="pin" type="password" inputmode="numeric" maxlength="8"><button class="btn" id="go" style="width:100%">Open</button></div>';
+  $("go").onclick=function(){PIN=$("pin").value.trim();load()};$("pin").onkeydown=function(e){if(e.key==="Enter")$("go").onclick()};$("pin").focus()}
+function load(){call("data",{},function(o){if(!o.ok)return KEY?($("app").innerHTML='<div class="err">'+esc(o.message)+'</div>'):pinScreen(o.message);D=o;draw()},"Loading dashboard...")}
+
+function kpi(l,v,s,cls){return '<div class="kpi '+(cls||"")+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+(s||"")+'</div></div>'}
+function bars(list,key,label,fmt,max){max=max||Math.max.apply(null,list.map(function(x){return x[key]}).concat([1]));
+  return list.map(function(x){return '<div class="bar"><div class="n" title="'+esc(x[label])+'">'+esc(x[label])+'</div><div class="t"><div class="f" style="width:'+Math.max(2,100*x[key]/max)+'%"></div></div><div class="v">'+fmt(x[key])+'</div></div>'}).join("")||'<div class="mut">No data yet.</div>'}
+function daysChart(days){var W=760,H=190,pad=28,T=14,n=days.length,mx=Math.max.apply(null,days.map(function(d){return d.amount}).concat([1])),bw=(W-pad)/n,s='<svg viewBox="0 -'+T+' '+W+' '+(H+26+T)+'" width="100%" height="'+(H+26+T)+'">';
+  for(var g=0;g<=4;g++){var y=H-H*g/4;s+='<line x1="'+pad+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0"/><text x="'+(pad-4)+'" y="'+(y+4)+'" font-size="10" text-anchor="end" fill="#64748b">'+(g?rs(mx*g/4/1000)+'k':'0')+'</text>'}
+  days.forEach(function(d,i){var h=H*d.amount/mx,x=pad+i*bw+2;s+='<rect x="'+x+'" y="'+(H-h)+'" width="'+(bw-4)+'" height="'+h+'" rx="3" fill="'+(i===n-1?'#0f766e':'#5eb5aa')+'"><title>'+d.d+': Rs '+rs(d.amount)+', '+pr(d.pairs)+' pairs</title></rect>';
+    if(i%3===0||i===n-1)s+='<text x="'+(x+(bw-4)/2)+'" y="'+(H+16)+'" font-size="10" text-anchor="middle" fill="#64748b">'+d.d+'</text>'});
+  return s+'</svg>'}
+function draw(){var o=D,h='<header><div><b>'+esc(o.shop)+'</b><div class="mut">'+esc(o.now)+'</div></div><div class="sp"></div><button id="rf">&#8635; Refresh</button></header><main>';
+  h+='<div class="c12 kpis">'+kpi("Today",pr(o.today.pairs)+" pairs","Rs "+rs(o.today.amount)+" billed")+kpi(esc(o.month.label),"Rs "+rs(o.month.amount),pr(o.month.pairs)+" pairs")+
+    kpi("To receive","Rs "+rs(o.receivable),o.toConfirm?"Rs "+rs(o.toConfirm)+" to confirm":"all customers",o.receivable?"w":"")+
+    kpi("Waiting in log",o.waiting+" rows",pr(o.waitingPairs)+" pairs - commit",o.waiting?"w":"")+kpi("Bills not sent",o.unsent,"WhatsApp",o.unsent?"w":"")+
+    kpi("Stock alerts",o.alerts.danger+" danger",o.alerts.reorder+" to reorder",o.alerts.danger?"b":"")+
+    kpi("Stock","~"+rs(o.stock.pairs)+" pairs",(o.stock.weeks!=null?o.stock.weeks+" weeks of sales":"")+(o.stock.out?" · "+o.stock.out+" selling powers at 0":""))+
+    kpi("Dead stock","Rs "+rs(o.stock.deadValue),o.stock.deadPairs+" pairs, no sale 120 days","b")+'</div>';
+  h+='<div class="card c12"><h3>&#128269; Find a lens</h3><div class="search"><input id="q" placeholder="Type a power:  -1.25 -0.50    or   +2    or   plain -0.75" autocomplete="off"><button class="btn" id="go">Search</button></div>'+
+    '<div class="mut" style="margin-top:6px">SPH only (e.g. "-2") shows every CYL for that SPH. Powers are matched the same way Commit does (changed to the table form when needed).</div><div id="res"></div></div>';
+  h+='<div class="card c12"><h3>&#9889; Actions</h3><div class="acts">'+
+    [["fix","&#129529;","Fix Pasted Daily Log"],["commit","&#9989;","Commit Daily Log"],["bills","&#129534;","Make Bills"],["khata","&#128210;","Refresh Khata"],["refresh","&#8635;","Refresh Stock"],
+     ["order","&#128722;","Smart Order List"],["health","&#129658;","Stock Health tab"],["inbox","&#128247;","Read Photo Inbox"],["spot","&#128290;","Spot Count list"],["backup","&#128190;","Backup Now"]]
+    .map(function(a){return '<button class="act" data-a="'+a[0]+'"><i>'+a[1]+'</i>'+a[2]+'</button>'}).join("")+'</div><div class="search" style="margin-top:10px"><input id="bd" style="font-size:16px" placeholder="Bills for a date only:  20/11   or   11/11 to 15/11"><button class="btn sec" id="bdgo">Make bills for this date</button></div><div id="out"></div></div>';
+  h+='<div class="card c8"><h3>Sales - last 30 days (Rs billed)</h3>'+daysChart(o.days)+'</div>';
+  h+='<div class="card c4"><h3>Lens mix - 30 days (pairs)</h3>'+bars(o.lenses.slice(0,10),"pairs","name",pr)+'</div>';
+  h+='<div class="card c4"><h3>Top customers - 30 days</h3>'+bars(o.customers,"amount","name",function(v){return rs(v)})+'</div>';
+  h+='<div class="card c4"><h3>Who owes most</h3><table><tr><th>Customer</th><th class="r">Balance</th><th>Unpaid since</th></tr>'+(o.owe.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="r"><b>'+rs(x.balance)+'</b></td><td class="mut">'+esc(x.since)+'</td></tr>'}).join("")||'<tr><td colspan=3 class="mut">Nothing owed.</td></tr>')+'</table></div>';
+  h+='<div class="card c4"><h3>Fastest sellers (per week)</h3><table><tr><th>Lens</th><th>Power</th><th class="r">/wk</th><th class="r">Have</th></tr>'+(o.stock.fast.map(function(x){return '<tr><td>'+esc(x.lens)+'</td><td>'+esc(x.sph.replace(" SPH",""))+' / '+esc(x.cyl.replace(" CYL",""))+'</td><td class="r">'+x.perWeek+'</td><td class="r" style="color:'+(x.have<=0?'#dc2626':'inherit')+'"><b>'+pr(x.have)+'</b></td></tr>'}).join("")||'<tr><td colspan=4 class="mut">No data.</td></tr>')+'</table></div>';
+  h+='<div class="card c12"><h3>Dead stock - biggest (no sale in 120 days)</h3><table><tr><th>Lens</th><th>SPH</th><th>CYL</th><th class="r">Pairs</th><th class="r">Value at cost</th></tr>'+(o.stock.dead.map(function(x){return '<tr><td>'+esc(x.lens)+'</td><td>'+esc(x.sph)+'</td><td>'+esc(x.cyl)+'</td><td class="r">'+pr(x.have)+'</td><td class="r">'+(x.value?"Rs "+rs(x.value):"-")+'</td></tr>'}).join("")||'<tr><td colspan=5 class="mut">None.</td></tr>')+'</table></div>';
+  $("app").innerHTML=h+'</main>';
+  $("rf").onclick=load;$("go").onclick=search;$("q").onkeydown=function(e){if(e.key==="Enter")search()};$("q").focus();
+  $("bdgo").onclick=function(){var v=$("bd").value.trim();if(!v)return;var o=$("out");call("billsDate",{dates:v},function(r){o.style.display="block";o.style.background=r.ok?"#f0fdf4":"#fee2e2";o.textContent=r.message||"Done.";if(r.ok)setTimeout(load,1500)},"Making bills...")};
+  [].forEach.call(document.querySelectorAll("[data-a]"),function(b){b.onclick=function(){act(b.getAttribute("data-a"),b.textContent)}})}
+function search(){var q=$("q").value.trim();if(!q)return;call("search",{q:q},function(o){var r=$("res");if(!o.ok){r.innerHTML='<div class="err">'+esc(o.message)+'</div>';return}
+  var h='<div style="margin:10px 0 6px"><b>'+esc(o.query)+'</b> &nbsp; <span class="mut">'+o.rows.length+' result(s) · '+pr(o.total)+' pairs in stock in total</span></div>';
+  if(!o.rows.length)h+='<div class="mut">No lens type has this power in its tables.</div>';
+  else h+='<table><tr><th>Lens</th><th>SPH</th><th>CYL</th><th class="r">In stock</th><th class="r">Target</th><th class="r">Sold 120d</th><th>Status</th><th></th></tr>'+o.rows.map(function(x){
+    var lbl={ok:"OK",low:"Low",danger:"Very low",out:"None","out-selling":"Out - it sells",minus:"Minus - check"}[x.status]||x.status;
+    return '<tr><td><b>'+esc(x.lens)+'</b></td><td>'+esc(x.sph)+'</td><td>'+esc(x.cyl)+'</td><td class="r" style="font-size:16px"><b>'+pr(x.have)+'</b></td><td class="r">'+(x.target?pr(x.target):"-")+'</td><td class="r">'+(x.sold?pr(x.sold):"-")+'</td><td><span class="st '+x.status+'">'+lbl+'</span></td><td class="mut">'+esc(x.note||"")+'</td></tr>'}).join("")+'</table>';
+  if(o.note)h+='<div class="mut" style="margin-top:6px">'+esc(o.note)+'</div>';r.innerHTML=h},"Searching...")}
+function act(a,label){var o=$("out");call(a,{},function(r){o.style.display="block";o.style.background=r.ok?"#f0fdf4":"#fee2e2";o.textContent=(r.message||"Done.");if(r.ok&&/commit|bills|fix|khata|refresh/.test(a))setTimeout(load,1500)},label.trim()+"...")}
+if(KEY)load();else pinScreen();
+</script></body></html>
