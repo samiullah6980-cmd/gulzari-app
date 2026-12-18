@@ -76,7 +76,7 @@ function runner(ok,fail){return new Proxy({},{get:function(t,k){
   if(F&&k==="api"&&R[args[1]]&&/^t:/.test(String(args[0]||""))){
    fetch(F,{method:"POST",body:JSON.stringify({token:args[0],action:args[1],data:args[2]||{}})})
     .then(function(r){return r.text()})
-    .then(function(x){var o;try{o=JSON.parse(x)}catch(e){o={miss:true}}if(o&&o.miss)return slow();if(ok)ok(x)})
+    .then(function(x){var o;try{o=JSON.parse(x)}catch(e){o={miss:true}}if(o&&(o.miss||(o._cv||"")<"2026-12-18d"))return slow();if(ok)ok(x)})
     .catch(function(){slow()});
   }else slow()}}})}
 window.google={script:{run:runner(null,null)}};})();
@@ -181,7 +181,7 @@ var PX={};function askOne(R,Q,i,fixed){if(i>=Q.length)return askDone(R,Q,fixed);
 var alt=(r.photo?(r.alt||{})[c]:ALT[r.row+":"+c])||"";if(alt===q.val||alt==='"')alt="";
 var L=["SPH","CYL","Pairs","Lens","Slip","Name","Paid"];var sum=L.map(function(n,k){var v=esc(r.v[k]||"-");return '<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 6px;border-radius:6px;'+(k===c-1?'background:#fff59d;color:#111;font-weight:700':'')+'"><small class="mut">'+n+'</small> '+v+'</span>'}).join("");
 var h='<div class="mut">Question '+(i+1)+' of '+Q.length+'</div>';
-if(img)h+='<div id="pz" style="max-height:38vh;overflow:auto;border-radius:12px;margin:6px 0"><img id="pi" src="'+img+'" style="width:100%;display:block"></div><div class="mut center">Tap the photo to zoom</div>';
+if(img)h+='<div id="pz" style="max-height:38vh;overflow:auto;border-radius:12px;margin:6px 0"><img id="pi" src="'+img+'" style="width:100%;display:block"></div><div class="mut center">Tap the photo to zoom</div>';else if(r.photo)h+='<button class="sec" id="pr">The page photo did not load. Tap to try again</button>';
 h+='<div class="card">'+(q.c===8?'<b>Date for '+q.rows.length+' row(s)</b>':'<b>Line '+line+': what is the '+esc(q.name)+'?</b><div style="margin:8px 0">'+sum+'</div>')+(q.why?'<div class="mut">'+esc(q.why)+'</div>':'');
 if(q.val&&!/not a (lens|possible|number)/.test(q.why))h+='<button id="yes">&#10003; '+esc(q.val)+' is right</button>';
 if(alt)h+='<button class="sec" id="alt">No, it is '+esc(alt)+'</button>';
@@ -189,7 +189,7 @@ var list=c===4?FD.lenses.map(function(l){return l.name}):c===6?FD.customers:null
 h+='<label>'+(q.val||alt?'Or choose / type the right one':'Type the right one')+'</label>'+(list?'<select id="ans">'+opts(list,"","Choose")+'</select>':'<input id="ans" autocomplete="off" placeholder="'+esc(q.name)+'">')+'<button id="sv">Save</button><div class="row"><button class="sec" id="sk">Skip</button><button class="sec" id="al">See all rows</button></div></div>';
 show("AI has a question",h);
 function save(v){v=(v||"").toString().trim();if(!v)return toast("Choose or type a value first");var bulk=c===8&&q.rows.length>1;call(bulk?"rowsBulk":"cellSave",bulk?{rows:q.rows,set:{date:v}}:{row:r.row,col:c,value:v,old:q.val},function(o){if(!o.ok)return toast(o.message||"Not saved");var nv=bulk?v:o.value;Q.forEach(function(x){if(x.r===r){if(c<8){x.r.v[c-1]=nv;}}});askOne(R,Q,i+1,fixed+1)},"Saving...")}
-on("yes",function(){save(q.val)});on("alt",function(){save(alt)});on("sv",function(){save($("ans").value)});on("sk",function(){askOne(R,Q,i+1,fixed)});on("al",function(){review(R)});
+on("pr",function(){delete PX[r.photo];askOne(R,Q,i,fixed)});on("yes",function(){save(q.val)});on("alt",function(){save(alt)});on("sv",function(){save($("ans").value)});on("sk",function(){askOne(R,Q,i+1,fixed)});on("al",function(){review(R)});
 var z=0;on("pi",function(){z=!z;$("pi").style.width=z?"250%":"100%"})}
 /* photo review: every box saves by itself, one save at a time; a failed save turns the box yellow */
 function quiet(a,d,cb){google.script.run.withSuccessHandler(function(x){var o;try{o=JSON.parse(x)}catch(e){o={ok:false,message:"Could not read the answer."}}cb(o)}).withFailureHandler(function(e){cb({ok:false,message:"No connection - not saved. ("+(e.message||e)+")"})}).api(PIN,a,d)}
